@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link } from 'expo-router';
+import { useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -9,8 +10,10 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 
+import { CatalogSection } from '../../src/components/CatalogSection';
 import { HomeCarousel } from '../../src/components/HomeCarousel';
 import { ProductCard } from '../../src/components/ProductCard';
 import { Screen } from '../../src/components/Screen';
@@ -53,6 +56,8 @@ const slides = [
 export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const { products, favorites, toggleFavorite, ready, error } = useStore();
+  const [selectedCategory, setSelectedCategory] = useState('Все');
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const categoryCards = categories.slice(1).flatMap((category) => {
     const product = products.find((item) => item.category === category);
     return product ? [{ category, image: product.image }] : [];
@@ -72,151 +77,169 @@ export default function HomeScreen() {
   }
 
   return (
-    <Screen topSafeArea={false}>
-      <HomeCarousel slides={slides} />
+    <Screen scroll={false} padded={false} topSafeArea={false}>
+      <ScrollView
+        ref={scrollRef}
+        style={styles.homeScroll}
+        contentContainerStyle={styles.homeContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <HomeCarousel slides={slides} />
 
-      <View style={styles.categoriesSection}>
-        <SectionHeading title="Найти своё" detail="ИЗДЕЛИЯ ДОМА" />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoryRow}
-        >
-          {categoryCards.map(({ category, image }) => (
-            <Link
-              key={category}
-              href={{ pathname: '/(tabs)/catalog', params: { category } }}
-              asChild
+        <View style={styles.sections}>
+          <View style={styles.categoriesSection}>
+            <SectionHeading title="Найти своё" detail="ИЗДЕЛИЯ ДОМА" />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoryRow}
             >
-              <Pressable style={styles.categoryCard}>
-                <Image
-                  source={{ uri: image }}
-                  style={styles.categoryImage}
-                  contentFit="cover"
-                  cachePolicy="memory-disk"
-                  transition={180}
-                />
-                <LinearGradient
-                  colors={['transparent', 'rgba(12,12,12,0.82)']}
-                  locations={[0.35, 1]}
-                  style={StyleSheet.absoluteFill}
-                />
-                <View style={styles.categoryCopy}>
-                  <Text style={styles.categoryText}>{category}</Text>
-                  <Feather name="arrow-up-right" size={14} color={colors.white} />
-                </View>
-              </Pressable>
-            </Link>
-          ))}
-        </ScrollView>
-      </View>
+              {categoryCards.map(({ category, image }) => (
+                <Pressable
+                  key={category}
+                  onPress={() => {
+                    setSelectedCategory(category);
+                    scrollRef.current?.scrollToEnd({ animated: true });
+                  }}
+                  style={styles.categoryCard}
+                >
+                  <Image
+                    source={{ uri: image }}
+                    style={styles.categoryImage}
+                    contentFit="cover"
+                    cachePolicy="memory-disk"
+                    transition={180}
+                  />
+                  <LinearGradient
+                    colors={['transparent', 'rgba(12,12,12,0.82)']}
+                    locations={[0.35, 1]}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View style={styles.categoryCopy}>
+                    <Text style={styles.categoryText}>{category}</Text>
+                    <Feather name="arrow-up-right" size={14} color={colors.white} />
+                  </View>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
 
-      <View style={styles.productsSection}>
-        <SectionHeading title="Популярные браслеты" detail="ХИТЫ ДОМА" />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.productRow}
-        >
-          {popularBracelets.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              width={width * 0.49}
-              favorite={favorites.includes(product.id)}
-              onToggleFavorite={() => void toggleFavorite(product.id)}
-            />
-          ))}
-        </ScrollView>
-      </View>
-
-      <View style={styles.collectionsSection}>
-        <View style={styles.collectionsHeading}>
-          <SectionHeading
-            title="Коллекции"
-            detail="ИСТОРИИ И СМЫСЛЫ"
-            stacked
-          />
-          <Link href="/collections" asChild>
-            <Pressable
-              style={styles.allCollections}
-              accessibilityLabel="Открыть все коллекции"
+          <View style={styles.productsSection}>
+            <SectionHeading title="Популярные браслеты" detail="ХИТЫ ДОМА" />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.productRow}
             >
-              <Feather name="arrow-right" size={14} color={colors.accent} />
+              {popularBracelets.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  width={width * 0.49}
+                  favorite={favorites.includes(product.id)}
+                  onToggleFavorite={() => void toggleFavorite(product.id)}
+                />
+              ))}
+            </ScrollView>
+          </View>
+
+          <View style={styles.collectionsSection}>
+            <View style={styles.collectionsHeading}>
+              <SectionHeading
+                title="Коллекции"
+                detail="ИСТОРИИ И СМЫСЛЫ"
+                stacked
+              />
+              <Link href="/collections" asChild>
+                <Pressable
+                  style={styles.allCollections}
+                  accessibilityLabel="Открыть все коллекции"
+                >
+                  <Feather name="arrow-right" size={14} color={colors.accent} />
+                </Pressable>
+              </Link>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.collectionRow}
+            >
+              {collections.slice(0, 4).map((collection, index) => (
+                <Link
+                  key={collection.id}
+                  href={`/collections/${collection.id}`}
+                  asChild
+                >
+                  <Pressable
+                    style={StyleSheet.flatten([
+                      styles.collectionCard,
+                      { width: Math.min(width * 0.68, 260) },
+                    ])}
+                  >
+                    <Image
+                      source={{ uri: collection.image }}
+                      style={styles.collectionImage}
+                      contentFit="cover"
+                      cachePolicy="memory-disk"
+                      transition={180}
+                    />
+                    <LinearGradient
+                      colors={['rgba(12,12,12,0.08)', 'transparent', 'rgba(12,12,12,0.9)']}
+                      locations={[0, 0.38, 1]}
+                      style={StyleSheet.absoluteFill}
+                    />
+                    <View style={styles.collectionTopline}>
+                      <Text style={styles.collectionEyebrow}>АВТОРСКАЯ ИСТОРИЯ</Text>
+                      <Text style={styles.collectionNumber}>
+                        {String(index + 1).padStart(2, '0')}
+                      </Text>
+                    </View>
+                    <View style={styles.collectionBottom}>
+                      <Text style={styles.collectionTitle} numberOfLines={3}>
+                        {collection.title}
+                      </Text>
+                      <View style={styles.collectionArrow}>
+                        <Feather
+                          name="arrow-up-right"
+                          size={15}
+                          color={colors.background}
+                        />
+                      </View>
+                    </View>
+                  </Pressable>
+                </Link>
+              ))}
+            </ScrollView>
+          </View>
+
+          <Link href="/journal" asChild>
+            <Pressable style={styles.journalLink}>
+              <View style={styles.journalIcon}>
+                <Feather name="book-open" size={19} color={colors.accentLight} />
+              </View>
+              <View style={styles.journalCopy}>
+                <Text style={styles.eyebrow}>ЖУРНАЛ ЮВЕЛИРНОГО ДОМА</Text>
+                <Text style={styles.journalTitle}>Истории и традиции</Text>
+              </View>
+              <Feather name="arrow-right" size={18} color={colors.accentLight} />
             </Pressable>
           </Link>
-        </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.collectionRow}
-        >
-          {collections.slice(0, 4).map((collection, index) => (
-            <Link
-              key={collection.id}
-              href={`/collections/${collection.id}`}
-              asChild
-            >
-              <Pressable
-                style={StyleSheet.flatten([
-                  styles.collectionCard,
-                  { width: Math.min(width * 0.68, 260) },
-                ])}
-              >
-                <Image
-                  source={{ uri: collection.image }}
-                  style={styles.collectionImage}
-                  contentFit="cover"
-                  cachePolicy="memory-disk"
-                  transition={180}
-                />
-                <LinearGradient
-                  colors={['rgba(12,12,12,0.08)', 'transparent', 'rgba(12,12,12,0.9)']}
-                  locations={[0, 0.38, 1]}
-                  style={StyleSheet.absoluteFill}
-                />
-                <View style={styles.collectionTopline}>
-                  <Text style={styles.collectionEyebrow}>АВТОРСКАЯ ИСТОРИЯ</Text>
-                  <Text style={styles.collectionNumber}>
-                    {String(index + 1).padStart(2, '0')}
-                  </Text>
-                </View>
-                <View style={styles.collectionBottom}>
-                  <Text style={styles.collectionTitle} numberOfLines={3}>
-                    {collection.title}
-                  </Text>
-                  <View style={styles.collectionArrow}>
-                    <Feather
-                      name="arrow-up-right"
-                      size={15}
-                      color={colors.background}
-                    />
-                  </View>
-                </View>
-              </Pressable>
-            </Link>
-          ))}
-        </ScrollView>
-      </View>
 
-      <Link href="/journal" asChild>
-        <Pressable style={styles.journalLink}>
-          <View style={styles.journalIcon}>
-            <Feather name="book-open" size={19} color={colors.accentLight} />
-          </View>
-          <View style={styles.journalCopy}>
-            <Text style={styles.eyebrow}>ЖУРНАЛ ЮВЕЛИРНОГО ДОМА</Text>
-            <Text style={styles.journalTitle}>Истории и традиции</Text>
-          </View>
-          <Feather name="arrow-right" size={18} color={colors.accentLight} />
-        </Pressable>
-      </Link>
+          <CatalogSection
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+          />
+        </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   status: { color: colors.muted, marginTop: 50, textAlign: 'center' },
+  homeScroll: { flex: 1, minHeight: 0 },
+  homeContent: { flexGrow: 1, paddingBottom: 28 },
+  sections: { paddingHorizontal: 20 },
   categoriesSection: { marginTop: 28 },
   categoryRow: { gap: 10, paddingRight: 20 },
   categoryCard: {

@@ -6,7 +6,7 @@ import { colors } from '../../src/theme/colors';
 
 const icons = {
   index: 'home',
-  catalog: 'grid',
+  designer: 'tool',
   favorites: 'heart',
   cart: 'shopping-bag',
   profile: 'user',
@@ -39,10 +39,11 @@ export default function TabLayout() {
       })}
     >
       <Tabs.Screen name="index" options={{ title: 'Главная' }} />
-      <Tabs.Screen name="catalog" options={{ title: 'Каталог' }} />
+      <Tabs.Screen name="designer" options={{ title: 'Конструктор' }} />
       <Tabs.Screen name="favorites" options={{ title: 'Избранное' }} />
       <Tabs.Screen name="cart" options={{ title: 'Корзина' }} />
       <Tabs.Screen name="profile" options={{ title: 'Ещё' }} />
+      <Tabs.Screen name="catalog" options={{ href: null }} />
     </Tabs>
   );
 }

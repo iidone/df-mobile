@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import {
   Animated,
   Pressable,
+  Platform,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -38,7 +39,7 @@ export function HomeCarousel({ slides }: { slides: HomeSlide[] }) {
     const animation = Animated.timing(entrance, {
       toValue: 1,
       duration: 520,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     });
     animation.start();
     return () => animation.stop();
@@ -56,7 +57,7 @@ export function HomeCarousel({ slides }: { slides: HomeSlide[] }) {
         scrollEventThrottle={16}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-          { useNativeDriver: true },
+          { useNativeDriver: Platform.OS !== 'web' },
         )}
       >
         {slides.map((slide, index) => {
@@ -170,7 +171,7 @@ export function HomeCarousel({ slides }: { slides: HomeSlide[] }) {
 }
 
 const styles = StyleSheet.create({
-  container: { marginHorizontal: -20 },
+  container: { alignSelf: 'stretch' },
   carousel: { gap: 12 },
   slide: {
     borderRadius: 0,

@@ -29,7 +29,9 @@ export function Screen({
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.content, padded && styles.padded]}>{children}</View>
+        <View style={[styles.screenContent, padded && styles.padded]}>
+          {children}
+        </View>
       )}
     </SafeAreaView>
   );
@@ -38,5 +40,6 @@ export function Screen({
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1 },
+  screenContent: { flex: 1 },
   padded: { paddingHorizontal: 20, paddingBottom: 28 },
 });
